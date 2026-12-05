@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PINTARU INHIL</title>
+<meta name="description" content="Portal Informasi Tata Ruang Kabupaten Indragiri Hilir">
+<meta name="theme-color" content="#0d2f52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PINTARU INHIL">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+:root{--navy:#0d2f52;--blue:#1e88e5;--blue-dark:#1565c0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;background:var(--navy);color:#fff;font-family:Arial,Helvetica,sans-serif}
+#appFrame{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#eef3f8;display:none}
+#appFrame.ready{display:block}
+.overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;text-align:center;
+  background:linear-gradient(180deg,var(--navy),#123f6e)}
+.overlay.hidden{display:none}
+.brand-mark{width:84px;height:84px;margin:0 auto 18px;border-radius:22px;background:#fff;color:var(--blue-dark);
+  display:grid;place-items:center;font-size:46px;font-weight:800;box-shadow:0 14px 38px rgba(0,0,0,.28)}
+h1{margin:0;font-size:30px;letter-spacing:.5px}
+.sub{margin:8px auto 0;max-width:420px;color:#cfe5f7;line-height:1.55;font-size:15px}
+.spinner{width:40px;height:40px;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;
+  margin:26px auto 12px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{color:#cfe5f7;font-size:14px;line-height:1.55}
+.btn{border:0;border-radius:11px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer;min-height:48px}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-dark)}
+.actions{margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#installBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;
+  background:#fff;color:#17212b;border-radius:14px;box-shadow:0 16px 44px rgba(8,25,43,.35);
+  padding:14px;display:none;gap:12px;align-items:center}
+#installBar.show{display:flex}
+#installBar .txt{flex:1;line-height:1.45;font-size:14px}
+#installBar .txt strong{display:block;font-size:15px}
+#installDismiss{background:#eef3f8;color:#17212b}
+#installHint{margin-top:18px;color:#cfe5f7;font-size:13px;line-height:1.6;max-width:430px}
+@media(min-width:641px){#installBar{left:auto;right:20px;max-width:430px}}
+@media(max-width:640px){h1{font-size:25px}.brand-mark{width:72px;height:72px;font-size:40px}}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="splash">
+  <div>
+    <div class="brand-mark">P</div>
+    <h1>PINTARU INHIL</h1>
+    <p class="sub">Portal Informasi Tata Ruang Kabupaten Indragiri Hilir</p>
+    <div class="spinner" id="spinner"></div>
+    <div class="status" id="statusText">Memuat aplikasi...</div>
+    <div class="actions" id="splashActions" style="display:none">
+      <button type="button" class="btn primary" id="retryBtn">Coba Lagi</button>
+    </div>
+    <div id="installHint"></div>
+  </div>
+</div>
+
+<iframe id="appFrame" title="PINTARU INHIL" allow="geolocation; fullscreen" allowfullscreen></iframe>
+
+<div id="installBar" role="dialog" aria-label="Pasang aplikasi">
+  <div class="txt"><strong>Pasang PINTARU INHIL</strong>Tambahkan ke layar utama agar mudah dibuka seperti aplikasi.</div>
+  <button type="button" class="btn primary" id="installBtn">Pasang</button>
+  <button type="button" class="btn" id="installDismiss">Nanti</button>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   GANTI baris di bawah ini dengan URL Web App Apps Script
+   PINTARU INHIL yang berakhiran /exec, contoh bentuknya:
+   https://script.google.com/macros/s/AKfycb..../exec
+   Ini satu-satunya tempat yang perlu diganti di shell PWA.
+   ============================================================ */
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzB1lZiX411hGBEMZ8MkJS3SiFoLqcovwruNOZ_S6wPYjDO-FWIkEFNBCwZ-5OjpKmGKA/exec';
+
+var frame = document.getElementById('appFrame');
+var splash = document.getElementById('splash');
+var statusText = document.getElementById('statusText');
+var spinner = document.getElementById('spinner');
+var splashActions = document.getElementById('splashActions');
+var frameLoaded = false;
+
+function showSplash(message, showRetry) {
+  statusText.textContent = message;
+  spinner.style.display = showRetry ? 'none' : '';
+  splashActions.style.display = showRetry ? 'flex' : 'none';
+  splash.classList.remove('hidden');
+}
+function hideSplash() { splash.classList.add('hidden'); }
+
+function loadApp() {
+  if (EXEC_URL.indexOf('GANTI_') === 0) {
+    showSplash('Shell PWA belum dikonfigurasi: URL /exec aplikasi belum diisi. ' +
+      'Isi konstanta EXEC_URL pada file index.html shell ini, lalu unggah ulang.', true);
+    return;
+  }
+  if (!navigator.onLine) {
+    showSplash('Tidak ada koneksi internet. PINTARU INHIL membutuhkan internet untuk memuat data.', true);
+    return;
+  }
+  frameLoaded = false;
+  showSplash('Memuat aplikasi...', false);
+  frame.src = EXEC_URL;
+}
+frame.addEventListener('load', function () {
+  frameLoaded = true;
+  frame.classList.add('ready');
+  setTimeout(hideSplash, 600);
+});
+document.getElementById('retryBtn').addEventListener('click', loadApp);
+window.addEventListener('offline', function () {
+  if (!frameLoaded) {
+    showSplash('Koneksi internet terputus. Periksa jaringan, lalu coba lagi.', true);
+  }
+});
+window.addEventListener('online', function () {
+  if (!frameLoaded) loadApp();
+});
+
+/* ---------- Pasang aplikasi (PWA) ---------- */
+var deferredInstallPrompt = null;
+var installBar = document.getElementById('installBar');
+window.addEventListener('beforeinstallprompt', function (event) {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installBar.classList.add('show');
+});
+document.getElementById('installBtn').addEventListener('click', function () {
+  installBar.classList.remove('show');
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  deferredInstallPrompt.userChoice.then(function () { deferredInstallPrompt = null; });
+});
+document.getElementById('installDismiss').addEventListener('click', function () {
+  installBar.classList.remove('show');
+});
+window.addEventListener('appinstalled', function () {
+  installBar.classList.remove('show');
+  deferredInstallPrompt = null;
+});
+(function () {
+  var ua = window.navigator.userAgent || '';
+  var isIos = /iPhone|iPad|iPod/.test(ua);
+  var isStandalone = (window.matchMedia &&
+      window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true;
+  if (isIos && !isStandalone) {
+    document.getElementById('installHint').textContent =
+      'Untuk memasang di iPhone/iPad: ketuk tombol Bagikan (Share) di Safari, ' +
+      'lalu pilih "Tambahkan ke Layar Utama" (Add to Home Screen).';
+  }
+})();
+
+/* ---------- Service worker: hanya shell, bukan data aplikasi ---------- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {
+      /* Aplikasi tetap jalan tanpa service worker. */
+    });
+  });
+}
+
+loadApp();
+</script>
+</body>
+</html>
