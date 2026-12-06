@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PINTARU INHIL</title>
 <meta name="description" content="Portal Informasi Tata Ruang Kabupaten Indragiri Hilir">
-<meta name="theme-color" content="#0d2f52">
+<meta name="theme-color" content="#211d3b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,22 +14,22 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <style>
-:root{--navy:#0d2f52;--blue:#1e88e5;--blue-dark:#1565c0}
+:root{--navy:#211d3b;--blue:#5a40ed;--blue-dark:#6d28d9}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;height:100%;background:var(--navy);color:#fff;font-family:Arial,Helvetica,sans-serif}
+html,body{margin:0;padding:0;height:100%;background:var(--navy);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
 #appFrame{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#eef3f8;display:none}
 #appFrame.ready{display:block}
 .overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;text-align:center;
-  background:linear-gradient(180deg,var(--navy),#123f6e)}
+  background:linear-gradient(180deg,var(--navy),#111c2c)}
 .overlay.hidden{display:none}
 .brand-mark{width:84px;height:84px;margin:0 auto 18px;border-radius:22px;background:#fff;color:var(--blue-dark);
   display:grid;place-items:center;font-size:46px;font-weight:800;box-shadow:0 14px 38px rgba(0,0,0,.28)}
 h1{margin:0;font-size:30px;letter-spacing:.5px}
-.sub{margin:8px auto 0;max-width:420px;color:#cfe5f7;line-height:1.55;font-size:15px}
+.sub{margin:8px auto 0;max-width:420px;color:#ddd6fe;line-height:1.55;font-size:15px}
 .spinner{width:40px;height:40px;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;
   margin:26px auto 12px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.status{color:#cfe5f7;font-size:14px;line-height:1.55}
+.status{color:#ddd6fe;font-size:14px;line-height:1.55}
 .btn{border:0;border-radius:11px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer;min-height:48px}
 .btn.primary{background:var(--blue);color:#fff}
 .btn.primary:hover{background:var(--blue-dark)}
@@ -41,7 +41,7 @@ h1{margin:0;font-size:30px;letter-spacing:.5px}
 #installBar .txt{flex:1;line-height:1.45;font-size:14px}
 #installBar .txt strong{display:block;font-size:15px}
 #installDismiss{background:#eef3f8;color:#17212b}
-#installHint{margin-top:18px;color:#cfe5f7;font-size:13px;line-height:1.6;max-width:430px}
+#installHint{margin-top:18px;color:#ddd6fe;font-size:13px;line-height:1.6;max-width:430px}
 @media(min-width:641px){#installBar{left:auto;right:20px;max-width:430px}}
 @media(max-width:640px){h1{font-size:25px}.brand-mark{width:72px;height:72px;font-size:40px}}
 </style>
@@ -50,7 +50,7 @@ h1{margin:0;font-size:30px;letter-spacing:.5px}
 
 <div class="overlay" id="splash">
   <div>
-    <div class="brand-mark">P</div>
+    <div class="brand-mark"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
     <h1>PINTARU INHIL</h1>
     <p class="sub">Portal Informasi Tata Ruang Kabupaten Indragiri Hilir</p>
     <div class="spinner" id="spinner"></div>
@@ -67,7 +67,7 @@ h1{margin:0;font-size:30px;letter-spacing:.5px}
 <div id="installBar" role="dialog" aria-label="Pasang aplikasi">
   <div class="txt"><strong>Pasang PINTARU INHIL</strong>Tambahkan ke layar utama agar mudah dibuka seperti aplikasi.</div>
   <button type="button" class="btn primary" id="installBtn">Pasang</button>
-  <button type="button" class="btn" id="installDismiss">Nanti</button>
+  <button type="button" class="btn" id="installDismiss">Nanti</button><button type="button" class="btn" id="installClose" aria-label="Tutup tawaran pasang aplikasi" style="min-width:48px">×</button>
 </div>
 
 <script>
@@ -127,10 +127,21 @@ window.addEventListener('online', function () {
 /* ---------- Pasang aplikasi (PWA) ---------- */
 var deferredInstallPrompt = null;
 var installBar = document.getElementById('installBar');
+var INSTALL_DISMISS_KEY = 'pintaru_inhil_install_dismissed_until';
+function installDismissed() {
+  try { return Number(localStorage.getItem(INSTALL_DISMISS_KEY) || 0) > Date.now(); } catch (err) { return false; }
+}
+function dismissInstall() {
+  installBar.classList.remove('show');
+  try { localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now() + 30 * 24 * 60 * 60 * 1000)); } catch (err) {}
+}
 window.addEventListener('beforeinstallprompt', function (event) {
   event.preventDefault();
   deferredInstallPrompt = event;
-  installBar.classList.add('show');
+  if (installDismissed()) return;
+  setTimeout(function () {
+    if (deferredInstallPrompt && !installDismissed()) installBar.classList.add('show');
+  }, 20000);
 });
 document.getElementById('installBtn').addEventListener('click', function () {
   installBar.classList.remove('show');
@@ -138,9 +149,8 @@ document.getElementById('installBtn').addEventListener('click', function () {
   deferredInstallPrompt.prompt();
   deferredInstallPrompt.userChoice.then(function () { deferredInstallPrompt = null; });
 });
-document.getElementById('installDismiss').addEventListener('click', function () {
-  installBar.classList.remove('show');
-});
+document.getElementById('installDismiss').addEventListener('click', dismissInstall);
+document.getElementById('installClose').addEventListener('click', dismissInstall);
 window.addEventListener('appinstalled', function () {
   installBar.classList.remove('show');
   deferredInstallPrompt = null;
