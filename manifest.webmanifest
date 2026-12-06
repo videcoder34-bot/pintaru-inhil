@@ -1,5 +1,5 @@
 {
-  "background_color": "#0E7C7C",
+  "background_color": "#211d3b",
   "description": "Portal Informasi Tata Ruang Kabupaten Indragiri Hilir",
   "display": "standalone",
   "icons": [
@@ -27,5 +27,5 @@
   "scope": "./",
   "short_name": "PINTARU INHIL",
   "start_url": "./",
-  "theme_color": "#0E7C7C"
+  "theme_color": "#211d3b"
 }
